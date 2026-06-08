@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- ============================================ -->
+    <!-- To-Do List Application - Frontend HTML -->
+    <!-- ============================================ -->
+
+    <!-- Character encoding - ensures special characters display correctly -->
+    <meta charset="UTF-8">
+
+    <!-- Viewport - makes page responsive on mobile devices -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Page title - shows in browser tab -->
+    <title>My To-Do List</title>
+
+    <!-- Google Fonts - Modern clean font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Chart.js Library for Pie Chart - Multiple CDN Sources for Reliability -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.0.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.0.0/chart.umd.min.js"></script>
+    <script>
+        // Comprehensive Chart.js loading check
+        console.log('Checking Chart.js availability...');
+        console.log('Chart object:', typeof Chart);
+
+        if (typeof Chart === 'undefined') {
+            console.error('❌ Chart.js not loaded from primary CDNs');
+            console.log('Attempting to load from alternative CDN...');
+
+            // Try loading from unpkg as fallback
+            var fallbackScript = document.createElement('script');
+            fallbackScript.src = 'https://unpkg.com/chart.js@3.9.1/dist/chart.min.js';
+            fallbackScript.onload = function() {
+                console.log('✅ Chart.js loaded from fallback CDN');
+            };
+            fallbackScript.onerror = function() {
+                console.error('❌ All Chart.js CDNs failed - Network issue or blocked access');
+                alert('Unable to load Chart.js library. Please check your internet connection or try a different browser.');
+            };
+            document.head.appendChild(fallbackScript);
+        } else {
+            console.log('✅ Chart.js loaded successfully');
+            console.log('Chart.js version:', Chart.version);
+        }
+    </script>
+
+    <!-- Link to our CSS stylesheet for styling -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <!-- Main container for the entire application -->
+    <div class="container">
+
+        <!-- ============================================ -->
+        <!-- HEADER SECTION -->
+        <!-- ============================================ -->
+        <header>
+            <h1>📝 My To-Do List</h1>
+            <p class="subtitle">Organize your tasks efficiently</p>
+        </header>
+
+        <!-- ============================================ -->
+        <!-- ANALYTICS DASHBOARD -->
+        <!-- ============================================ -->
+
+        <!-- Counters Section -->
+        <div class="analytics-dashboard">
+            <div class="counter-card total-card">
+                <div class="counter-icon">📊</div>
+                <div class="counter-info">
+                    <div class="counter-label">Total Tasks</div>
+                    <div class="counter-value" id="totalCounter">0</div>
+                </div>
+            </div>
+
+            <div class="counter-card completed-card">
+                <div class="counter-icon">✅</div>
+                <div class="counter-info">
+                    <div class="counter-label">Completed</div>
+                    <div class="counter-value" id="completedCounter">0</div>
+                </div>
+            </div>
+
+            <div class="counter-card pending-card">
+                <div class="counter-icon">⏳</div>
+                <div class="counter-info">
+                    <div class="counter-label">Pending</div>
+                    <div class="counter-value" id="pendingCounter">0</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Bar Section -->
+        <div class="progress-section">
+            <div class="progress-header">
+                <span class="progress-label">Progress</span>
+                <span class="progress-percentage" id="progressPercentage">0% completed</span>
+            </div>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- All Tasks Completed Message -->
+        <div id="celebrationMessage" class="celebration-message hidden">
+            <div class="celebration-content">
+                <div class="celebration-emoji">🎉</div>
+                <div class="celebration-text">All tasks completed!</div>
+                <div class="celebration-subtext">Great job! 🏆</div>
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- ADD TASK FORM SECTION -->
+        <!-- ============================================ -->
+        <div class="add-task-section">
+            <!-- Input field for entering new tasks -->
+            <input
+                type="text"
+                id="taskInput"
+                class="task-input"
+                placeholder="What do you need to do?"
+                autocomplete="off"
+            >
+
+            <!-- Button to submit the new task -->
+            <button id="addTaskBtn" class="btn-add">
+                ➕ Add Task
+            </button>
+        </div>
+
+        <!-- Error message container (hidden by default) -->
+        <div id="errorMessage" class="error-message"></div>
+
+        <!-- Toast Notifications Container -->
+        <div id="toastContainer" class="toast-container"></div>
+
+        <!-- Chart Toggle Button -->
+        <div style="text-align: center; margin: 10px 0;">
+            <button id="toggleChartBtn" class="btn-toggle-chart" style="padding: 8px 16px; font-size: 0.85rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer;">
+                📊 Show Chart
+            </button>
+        </div>
+
+        <!-- Pie Chart Section -->
+        <div class="chart-section" id="chartSection">
+            <h3 class="chart-title">Task Distribution</h3>
+            <div class="chart-container">
+                <canvas id="tasksChart"></canvas>
+            </div>
+            <div id="chartLoading" style="text-align: center; padding: 20px; display: none;">
+                Loading chart...
+            </div>
+            <div id="chartError" style="text-align: center; padding: 20px; color: #999; display: none;">
+                Unable to load chart. Chart.js may not be available.
+            </div>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- TASKS LIST SECTION -->
+        <!-- ============================================ -->
+        <!-- This is where our JavaScript will display all tasks -->
+        <div class="tasks-section">
+            <h2 class="section-title">
+                Your Tasks
+                <span id="taskCount" class="task-count">(0)</span>
+            </h2>
+
+            <!-- Empty state message - shows when there are no tasks -->
+            <div id="emptyState" class="empty-state">
+                <p>🎉 No tasks yet! Add one above to get started.</p>
+            </div>
+
+            <!-- Tasks list - JavaScript will populate this -->
+            <ul id="tasksList" class="tasks-list"></ul>
+        </div>
+
+        <!-- ============================================ -->
+        <!-- FOOTER SECTION -->
+        <!-- ============================================ -->
+        <footer>
+            <p>Built with ❤️ using Node.js, Express, and vanilla JavaScript</p>
+        </footer>
+
+    </div>
+
+    <!-- ============================================ -->
+    <!-- JAVASCRIPT FILE -->
+    <!-- ============================================ -->
+    <!-- Link to our JavaScript file that handles all interactivity -->
+    <script src="app.js"></script>
+</body>
+</html>
